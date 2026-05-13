@@ -237,8 +237,13 @@ export type SettingsConfig = {
   linuxdo_client_id?: string;
   linuxdo_client_secret?: string;
   linuxdo_client_secret_configured?: boolean;
+  linuxdo_authorize_url?: string;
+  linuxdo_token_url?: string;
+  linuxdo_userinfo_url?: string;
+  linuxdo_scopes?: string;
   linuxdo_redirect_url?: string;
   linuxdo_frontend_redirect_url?: string;
+  linuxdo_button_text?: string;
   update_repo?: string;
   update_github_token?: string;
   update_github_token_configured?: boolean;
@@ -477,6 +482,7 @@ export type LoginResponse = {
 export type AuthProviders = {
   linuxdo: {
     enabled: boolean;
+    button_text?: string;
   };
   registration?: {
     enabled: boolean;

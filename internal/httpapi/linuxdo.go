@@ -55,7 +55,8 @@ func (a *App) handleAuthProviders(w http.ResponseWriter, r *http.Request) {
 	}
 	util.WriteJSON(w, http.StatusOK, map[string]any{
 		"linuxdo": map[string]any{
-			"enabled": a.config.LinuxDoOAuth().Ready(),
+			"enabled":     a.config.LinuxDoOAuth().Ready(),
+			"button_text": a.config.LinuxDoOAuth().ButtonText,
 		},
 		"registration": map[string]any{
 			"enabled": a.config.RegistrationEnabled(),

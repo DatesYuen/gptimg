@@ -166,8 +166,13 @@ func TestStoreUpdatePersistsLinuxDoSettingsWithoutLeakingSecret(t *testing.T) {
 		"linuxdo_enabled":               true,
 		"linuxdo_client_id":             "client-id",
 		"linuxdo_client_secret":         "client-secret",
+		"linuxdo_authorize_url":         "https://auth.example.test/oauth2/authorize",
+		"linuxdo_token_url":             "https://auth.example.test/oauth2/token",
+		"linuxdo_userinfo_url":          "https://auth.example.test/oauth2/userinfo",
+		"linuxdo_scopes":                "openid profile email",
 		"linuxdo_redirect_url":          "https://example.test/auth/linuxdo/oauth/callback",
 		"linuxdo_frontend_redirect_url": "http://127.0.0.1:5173/auth/linuxdo/callback",
+		"linuxdo_button_text":           "使用 George 登录",
 	})
 	if err != nil {
 		t.Fatalf("Update() error = %v", err)
@@ -176,8 +181,13 @@ func TestStoreUpdatePersistsLinuxDoSettingsWithoutLeakingSecret(t *testing.T) {
 	assertConfigValue(t, got, "linuxdo_enabled", true)
 	assertConfigValue(t, got, "linuxdo_client_id", "client-id")
 	assertConfigValue(t, got, "linuxdo_client_secret_configured", true)
+	assertConfigValue(t, got, "linuxdo_authorize_url", "https://auth.example.test/oauth2/authorize")
+	assertConfigValue(t, got, "linuxdo_token_url", "https://auth.example.test/oauth2/token")
+	assertConfigValue(t, got, "linuxdo_userinfo_url", "https://auth.example.test/oauth2/userinfo")
+	assertConfigValue(t, got, "linuxdo_scopes", "openid profile email")
 	assertConfigValue(t, got, "linuxdo_redirect_url", "https://example.test/auth/linuxdo/oauth/callback")
 	assertConfigValue(t, got, "linuxdo_frontend_redirect_url", "http://127.0.0.1:5173/auth/linuxdo/callback")
+	assertConfigValue(t, got, "linuxdo_button_text", "使用 George 登录")
 	if _, ok := got["linuxdo_client_secret"]; ok {
 		t.Fatalf("Get() leaked linuxdo_client_secret: %#v", got)
 	}
@@ -194,8 +204,13 @@ func TestStoreUpdatePersistsLinuxDoSettingsWithoutLeakingSecret(t *testing.T) {
 		"CHATGPT2API_LINUXDO_ENABLED=true",
 		"CHATGPT2API_LINUXDO_CLIENT_ID=client-id",
 		"CHATGPT2API_LINUXDO_CLIENT_SECRET=client-secret",
+		"CHATGPT2API_LINUXDO_AUTHORIZE_URL=https://auth.example.test/oauth2/authorize",
+		"CHATGPT2API_LINUXDO_TOKEN_URL=https://auth.example.test/oauth2/token",
+		"CHATGPT2API_LINUXDO_USERINFO_URL=https://auth.example.test/oauth2/userinfo",
+		`CHATGPT2API_LINUXDO_SCOPES="openid profile email"`,
 		"CHATGPT2API_LINUXDO_FRONTEND_REDIRECT_URL=http://127.0.0.1:5173/auth/linuxdo/callback",
 		"CHATGPT2API_LINUXDO_REDIRECT_URL=https://example.test/auth/linuxdo/oauth/callback",
+		`CHATGPT2API_LINUXDO_BUTTON_TEXT="使用 George 登录"`,
 	} {
 		if !strings.Contains(envText, want) {
 			t.Fatalf(".env missing %q in:\n%s", want, envText)
@@ -206,8 +221,13 @@ func TestStoreUpdatePersistsLinuxDoSettingsWithoutLeakingSecret(t *testing.T) {
 		"linuxdo_enabled":               true,
 		"linuxdo_client_id":             "client-id-next",
 		"linuxdo_client_secret":         "",
+		"linuxdo_authorize_url":         "https://auth.example.test/oauth2/authorize",
+		"linuxdo_token_url":             "https://auth.example.test/oauth2/token",
+		"linuxdo_userinfo_url":          "https://auth.example.test/oauth2/userinfo",
+		"linuxdo_scopes":                "openid profile email",
 		"linuxdo_redirect_url":          "https://example.test/auth/linuxdo/oauth/callback",
 		"linuxdo_frontend_redirect_url": "/auth/linuxdo/callback",
+		"linuxdo_button_text":           "使用 George 登录",
 	})
 	if err != nil {
 		t.Fatalf("Update() with blank secret error = %v", err)
@@ -519,21 +539,18 @@ func TestStoreUpdateOverridesLinuxDoEnvOnlyRuntimeSettings(t *testing.T) {
 	t.Setenv("CHATGPT2API_LINUXDO_ENABLED", "true")
 	t.Setenv("CHATGPT2API_LINUXDO_CLIENT_ID", "old-client")
 	t.Setenv("CHATGPT2API_LINUXDO_CLIENT_SECRET", "old-secret")
+	t.Setenv("CHATGPT2API_LINUXDO_AUTHORIZE_URL", "https://old.example/oauth2/authorize")
+	t.Setenv("CHATGPT2API_LINUXDO_TOKEN_URL", "https://old.example/oauth2/token")
+	t.Setenv("CHATGPT2API_LINUXDO_USERINFO_URL", "https://old.example/oauth2/userinfo")
+	t.Setenv("CHATGPT2API_LINUXDO_SCOPES", "user")
 	t.Setenv("CHATGPT2API_LINUXDO_REDIRECT_URL", "https://old.example/auth/linuxdo/oauth/callback")
 	t.Setenv("CHATGPT2API_LINUXDO_FRONTEND_REDIRECT_URL", "/old/callback")
-	for _, key := range []string{
-		"CHATGPT2API_LINUXDO_AUTHORIZE_URL",
-		"CHATGPT2API_LINUXDO_TOKEN_URL",
-		"CHATGPT2API_LINUXDO_USERINFO_URL",
-		"CHATGPT2API_LINUXDO_SCOPES",
-		"CHATGPT2API_LINUXDO_TOKEN_AUTH_METHOD",
-		"CHATGPT2API_LINUXDO_USE_PKCE",
-		"CHATGPT2API_LINUXDO_USERINFO_EMAIL_PATH",
-		"CHATGPT2API_LINUXDO_USERINFO_ID_PATH",
-		"CHATGPT2API_LINUXDO_USERINFO_USERNAME_PATH",
-	} {
-		unsetEnv(t, key)
-	}
+	t.Setenv("CHATGPT2API_LINUXDO_BUTTON_TEXT", "使用旧登录入口")
+	unsetEnv(t, "CHATGPT2API_LINUXDO_TOKEN_AUTH_METHOD")
+	unsetEnv(t, "CHATGPT2API_LINUXDO_USE_PKCE")
+	unsetEnv(t, "CHATGPT2API_LINUXDO_USERINFO_EMAIL_PATH")
+	unsetEnv(t, "CHATGPT2API_LINUXDO_USERINFO_ID_PATH")
+	unsetEnv(t, "CHATGPT2API_LINUXDO_USERINFO_USERNAME_PATH")
 
 	store, err := NewStore()
 	if err != nil {
@@ -544,23 +561,38 @@ func TestStoreUpdateOverridesLinuxDoEnvOnlyRuntimeSettings(t *testing.T) {
 		"linuxdo_enabled":               false,
 		"linuxdo_client_id":             "new-client",
 		"linuxdo_client_secret":         "new-secret",
+		"linuxdo_authorize_url":         "https://new.example/oauth2/authorize",
+		"linuxdo_token_url":             "https://new.example/oauth2/token",
+		"linuxdo_userinfo_url":          "https://new.example/oauth2/userinfo",
+		"linuxdo_scopes":                "openid profile email",
 		"linuxdo_redirect_url":          "https://new.example/auth/linuxdo/oauth/callback",
 		"linuxdo_frontend_redirect_url": "/auth/linuxdo/callback",
+		"linuxdo_button_text":           "使用 George 登录",
 	})
 	if err != nil {
 		t.Fatalf("Update() error = %v", err)
 	}
 	assertConfigValue(t, got, "linuxdo_enabled", false)
 	assertConfigValue(t, got, "linuxdo_client_id", "new-client")
+	assertConfigValue(t, got, "linuxdo_authorize_url", "https://new.example/oauth2/authorize")
+	assertConfigValue(t, got, "linuxdo_token_url", "https://new.example/oauth2/token")
+	assertConfigValue(t, got, "linuxdo_userinfo_url", "https://new.example/oauth2/userinfo")
+	assertConfigValue(t, got, "linuxdo_scopes", "openid profile email")
 	assertConfigValue(t, got, "linuxdo_redirect_url", "https://new.example/auth/linuxdo/oauth/callback")
 	assertConfigValue(t, got, "linuxdo_frontend_redirect_url", "/auth/linuxdo/callback")
+	assertConfigValue(t, got, "linuxdo_button_text", "使用 George 登录")
 	if got["linuxdo_client_secret_configured"] != true {
 		t.Fatalf("linuxdo_client_secret_configured = %#v, want true", got["linuxdo_client_secret_configured"])
 	}
 	linuxdo := store.LinuxDoOAuth()
 	if linuxdo.Enabled || linuxdo.ClientID != "new-client" || linuxdo.ClientSecret != "new-secret" ||
+		linuxdo.AuthorizeURL != "https://new.example/oauth2/authorize" ||
+		linuxdo.TokenURL != "https://new.example/oauth2/token" ||
+		linuxdo.UserInfoURL != "https://new.example/oauth2/userinfo" ||
+		linuxdo.Scopes != "openid profile email" ||
 		linuxdo.RedirectURL != "https://new.example/auth/linuxdo/oauth/callback" ||
-		linuxdo.FrontendRedirectURL != "/auth/linuxdo/callback" {
+		linuxdo.FrontendRedirectURL != "/auth/linuxdo/callback" ||
+		linuxdo.ButtonText != "使用 George 登录" {
 		t.Fatalf("LinuxDoOAuth() = %#v", linuxdo)
 	}
 	for key, want := range map[string]string{
@@ -568,8 +600,13 @@ func TestStoreUpdateOverridesLinuxDoEnvOnlyRuntimeSettings(t *testing.T) {
 		"CHATGPT2API_LINUXDO_ENABLED":               "false",
 		"CHATGPT2API_LINUXDO_CLIENT_ID":             "new-client",
 		"CHATGPT2API_LINUXDO_CLIENT_SECRET":         "new-secret",
+		"CHATGPT2API_LINUXDO_AUTHORIZE_URL":         "https://new.example/oauth2/authorize",
+		"CHATGPT2API_LINUXDO_TOKEN_URL":             "https://new.example/oauth2/token",
+		"CHATGPT2API_LINUXDO_USERINFO_URL":          "https://new.example/oauth2/userinfo",
+		"CHATGPT2API_LINUXDO_SCOPES":                "openid profile email",
 		"CHATGPT2API_LINUXDO_REDIRECT_URL":          "https://new.example/auth/linuxdo/oauth/callback",
 		"CHATGPT2API_LINUXDO_FRONTEND_REDIRECT_URL": "/auth/linuxdo/callback",
+		"CHATGPT2API_LINUXDO_BUTTON_TEXT":           "使用 George 登录",
 	} {
 		if gotEnv := os.Getenv(key); gotEnv != want {
 			t.Fatalf("%s = %q, want %q", key, gotEnv, want)
@@ -723,12 +760,13 @@ func unsetLinuxDoEnv(t *testing.T) {
 		"CHATGPT2API_LINUXDO_ENABLED",
 		"CHATGPT2API_LINUXDO_CLIENT_ID",
 		"CHATGPT2API_LINUXDO_CLIENT_SECRET",
-		"CHATGPT2API_LINUXDO_REDIRECT_URL",
 		"CHATGPT2API_LINUXDO_AUTHORIZE_URL",
 		"CHATGPT2API_LINUXDO_TOKEN_URL",
 		"CHATGPT2API_LINUXDO_USERINFO_URL",
 		"CHATGPT2API_LINUXDO_SCOPES",
+		"CHATGPT2API_LINUXDO_REDIRECT_URL",
 		"CHATGPT2API_LINUXDO_FRONTEND_REDIRECT_URL",
+		"CHATGPT2API_LINUXDO_BUTTON_TEXT",
 		"CHATGPT2API_LINUXDO_TOKEN_AUTH_METHOD",
 		"CHATGPT2API_LINUXDO_USE_PKCE",
 		"CHATGPT2API_LINUXDO_USERINFO_EMAIL_PATH",

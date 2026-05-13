@@ -38,8 +38,13 @@ var settingEnvKeys = map[string]string{
 	"linuxdo_enabled":                   "CHATGPT2API_LINUXDO_ENABLED",
 	"linuxdo_client_id":                 "CHATGPT2API_LINUXDO_CLIENT_ID",
 	"linuxdo_client_secret":             "CHATGPT2API_LINUXDO_CLIENT_SECRET",
+	"linuxdo_authorize_url":             "CHATGPT2API_LINUXDO_AUTHORIZE_URL",
+	"linuxdo_token_url":                 "CHATGPT2API_LINUXDO_TOKEN_URL",
+	"linuxdo_userinfo_url":              "CHATGPT2API_LINUXDO_USERINFO_URL",
+	"linuxdo_scopes":                    "CHATGPT2API_LINUXDO_SCOPES",
 	"linuxdo_redirect_url":              "CHATGPT2API_LINUXDO_REDIRECT_URL",
 	"linuxdo_frontend_redirect_url":     "CHATGPT2API_LINUXDO_FRONTEND_REDIRECT_URL",
+	"linuxdo_button_text":               "CHATGPT2API_LINUXDO_BUTTON_TEXT",
 	"update_repo":                       "CHATGPT2API_UPDATE_REPO",
 	"update_github_token":               "CHATGPT2API_UPDATE_GITHUB_TOKEN",
 	"registration_enabled":              "CHATGPT2API_REGISTRATION_ENABLED",
@@ -77,6 +82,7 @@ type LinuxDoOAuthConfig struct {
 	Scopes               string
 	RedirectURL          string
 	FrontendRedirectURL  string
+	ButtonText           string
 	TokenAuthMethod      string
 	UsePKCE              bool
 	UserInfoEmailPath    string
@@ -336,16 +342,21 @@ func (s *Store) linuxDoOAuthFromData(data map[string]any) LinuxDoOAuthConfig {
 	if redirectURL == "" && baseURL != "" {
 		redirectURL = baseURL + "/auth/linuxdo/oauth/callback"
 	}
+	buttonText := strings.TrimSpace(fmt.Sprint(s.settingValueFromData(data, "linuxdo_button_text", "使用 Linuxdo 登录")))
+	if buttonText == "" {
+		buttonText = "使用 Linuxdo 登录"
+	}
 	return LinuxDoOAuthConfig{
 		Enabled:              util.ToBool(s.settingValueFromData(data, "linuxdo_enabled", false)),
 		ClientID:             strings.TrimSpace(fmt.Sprint(s.settingValueFromData(data, "linuxdo_client_id", ""))),
 		ClientSecret:         strings.TrimSpace(fmt.Sprint(s.settingValueFromData(data, "linuxdo_client_secret", ""))),
-		AuthorizeURL:         envString("CHATGPT2API_LINUXDO_AUTHORIZE_URL", "https://connect.linux.do/oauth2/authorize"),
-		TokenURL:             envString("CHATGPT2API_LINUXDO_TOKEN_URL", "https://connect.linux.do/oauth2/token"),
-		UserInfoURL:          envString("CHATGPT2API_LINUXDO_USERINFO_URL", "https://connect.linux.do/api/user"),
-		Scopes:               envString("CHATGPT2API_LINUXDO_SCOPES", "user"),
+		AuthorizeURL:         strings.TrimSpace(fmt.Sprint(s.settingValueFromData(data, "linuxdo_authorize_url", "https://connect.linux.do/oauth2/authorize"))),
+		TokenURL:             strings.TrimSpace(fmt.Sprint(s.settingValueFromData(data, "linuxdo_token_url", "https://connect.linux.do/oauth2/token"))),
+		UserInfoURL:          strings.TrimSpace(fmt.Sprint(s.settingValueFromData(data, "linuxdo_userinfo_url", "https://connect.linux.do/api/user"))),
+		Scopes:               strings.TrimSpace(fmt.Sprint(s.settingValueFromData(data, "linuxdo_scopes", "user"))),
 		RedirectURL:          redirectURL,
 		FrontendRedirectURL:  strings.TrimSpace(fmt.Sprint(s.settingValueFromData(data, "linuxdo_frontend_redirect_url", "/auth/linuxdo/callback"))),
+		ButtonText:           buttonText,
 		TokenAuthMethod:      strings.ToLower(envString("CHATGPT2API_LINUXDO_TOKEN_AUTH_METHOD", "client_secret_post")),
 		UsePKCE:              envBool("CHATGPT2API_LINUXDO_USE_PKCE", false),
 		UserInfoEmailPath:    envString("CHATGPT2API_LINUXDO_USERINFO_EMAIL_PATH", ""),
@@ -441,8 +452,13 @@ func (s *Store) Get() map[string]any {
 	data["linuxdo_enabled"] = linuxdo.Enabled
 	data["linuxdo_client_id"] = linuxdo.ClientID
 	data["linuxdo_client_secret_configured"] = linuxdo.ClientSecret != ""
+	data["linuxdo_authorize_url"] = linuxdo.AuthorizeURL
+	data["linuxdo_token_url"] = linuxdo.TokenURL
+	data["linuxdo_userinfo_url"] = linuxdo.UserInfoURL
+	data["linuxdo_scopes"] = linuxdo.Scopes
 	data["linuxdo_redirect_url"] = linuxdo.RedirectURL
 	data["linuxdo_frontend_redirect_url"] = linuxdo.FrontendRedirectURL
+	data["linuxdo_button_text"] = linuxdo.ButtonText
 	data["update_repo"] = s.UpdateRepo()
 	data["update_github_token_configured"] = s.UpdateGitHubToken() != ""
 	data["login_page_image_url"] = s.LoginPageImageURL()
@@ -578,6 +594,15 @@ func (s *Store) validateSettingsUpdateLocked(data map[string]any) error {
 	}
 	if linuxdo.ClientID == "" {
 		return errors.New("Linuxdo Client ID is required when enabled")
+	}
+	if err := validateAbsoluteHTTPURL(linuxdo.AuthorizeURL); err != nil {
+		return errors.New("Linuxdo Authorize URL must be an absolute http(s) URL")
+	}
+	if err := validateAbsoluteHTTPURL(linuxdo.TokenURL); err != nil {
+		return errors.New("Linuxdo Token URL must be an absolute http(s) URL")
+	}
+	if err := validateAbsoluteHTTPURL(linuxdo.UserInfoURL); err != nil {
+		return errors.New("Linuxdo UserInfo URL must be an absolute http(s) URL")
 	}
 	if linuxdo.RedirectURL == "" {
 		return errors.New("Linuxdo Redirect URL is required when enabled")

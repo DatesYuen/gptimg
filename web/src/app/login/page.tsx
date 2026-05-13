@@ -49,6 +49,7 @@ export default function LoginPage() {
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [linuxDoEnabled, setLinuxDoEnabled] = useState(false);
+  const [linuxDoButtonText, setLinuxDoButtonText] = useState("使用 Linuxdo 登录");
   const [registrationEnabled, setRegistrationEnabled] = useState(false);
   const [theme, setTheme] = useState<ColorTheme>(() => getPreferredColorTheme());
   const { isCheckingAuth } = useRedirectIfAuthenticated();
@@ -60,11 +61,13 @@ export default function LoginPage() {
         const providers = await fetchAuthProviders();
         if (active) {
           setLinuxDoEnabled(Boolean(providers.linuxdo?.enabled));
+          setLinuxDoButtonText(String(providers.linuxdo?.button_text || "使用 Linuxdo 登录").trim() || "使用 Linuxdo 登录");
           setRegistrationEnabled(Boolean(providers.registration?.enabled));
         }
       } catch {
         if (active) {
           setLinuxDoEnabled(false);
+          setLinuxDoButtonText("使用 Linuxdo 登录");
           setRegistrationEnabled(false);
         }
       }
@@ -331,7 +334,7 @@ export default function LoginPage() {
                     <span className="pointer-events-none absolute inset-[1px] rounded-[1.35rem] border border-white/50 dark:border-white/10" />
                     <span className="relative z-10 flex items-center gap-2 font-semibold tracking-[-0.01em]">
                       <LogIn className="size-4" />
-                      使用 Linuxdo 登录
+                      {linuxDoButtonText}
                     </span>
                   </Button>
                 ) : null}

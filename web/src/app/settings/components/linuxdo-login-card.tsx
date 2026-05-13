@@ -96,11 +96,26 @@ export function LinuxDoLoginCard() {
   const setLinuxDoClientSecret = useSettingsStore(
     (state) => state.setLinuxDoClientSecret,
   );
+  const setLinuxDoAuthorizeUrl = useSettingsStore(
+    (state) => state.setLinuxDoAuthorizeUrl,
+  );
+  const setLinuxDoTokenUrl = useSettingsStore(
+    (state) => state.setLinuxDoTokenUrl,
+  );
+  const setLinuxDoUserInfoUrl = useSettingsStore(
+    (state) => state.setLinuxDoUserInfoUrl,
+  );
+  const setLinuxDoScopes = useSettingsStore(
+    (state) => state.setLinuxDoScopes,
+  );
   const setLinuxDoRedirectUrl = useSettingsStore(
     (state) => state.setLinuxDoRedirectUrl,
   );
   const setLinuxDoFrontendRedirectUrl = useSettingsStore(
     (state) => state.setLinuxDoFrontendRedirectUrl,
+  );
+  const setLinuxDoButtonText = useSettingsStore(
+    (state) => state.setLinuxDoButtonText,
   );
   const saveConfig = useSettingsStore((state) => state.saveConfig);
 
@@ -145,8 +160,8 @@ export function LinuxDoLoginCard() {
     return (
       <SettingsCard
         icon={LogIn}
-        title="Linuxdo 登录"
-        description="配置 Linuxdo Connect OAuth 后，登录页会显示第三方登录入口。"
+        title="OAuth2 登录"
+        description="配置 OAuth2 提供方后，登录页会显示第三方登录入口。"
         tone="violet"
       >
         <div className="flex items-center justify-center py-10">
@@ -159,8 +174,8 @@ export function LinuxDoLoginCard() {
   return (
     <SettingsCard
       icon={LogIn}
-      title="Linuxdo 登录"
-      description="配置 Linuxdo Connect OAuth 后，登录页会显示第三方登录入口。"
+      title="OAuth2 登录"
+      description="配置 OAuth2 提供方后，登录页会显示第三方登录入口。"
       tone="violet"
       action={
         <>
@@ -183,8 +198,8 @@ export function LinuxDoLoginCard() {
             title="应用凭据"
             tip={
               secretConfigured
-                ? "Client ID 来自 Linuxdo Connect 应用后台；Client Secret 已配置，留空会保留当前密钥，仅在需要更换时填写。"
-                : "Client ID 和 Client Secret 来自 Linuxdo Connect 应用后台；启用 Linuxdo 登录时必须填写 Client Secret。"
+                ? "Client ID 来自 OAuth2 提供方应用后台；Client Secret 已配置，留空会保留当前密钥，仅在需要更换时填写。"
+                : "Client ID 和 Client Secret 来自 OAuth2 提供方应用后台；启用 OAuth2 登录时必须填写 Client Secret。"
             }
           />
           <div className="grid gap-3 md:grid-cols-2">
@@ -194,7 +209,7 @@ export function LinuxDoLoginCard() {
                 id="linuxdo-client-id"
                 value={String(config?.linuxdo_client_id || "")}
                 onChange={(event) => setLinuxDoClientId(event.target.value)}
-                placeholder="Linuxdo Connect Client ID"
+                placeholder="OAuth2 Client ID"
                 className={`${settingsDialogInputClassName} font-mono text-sm`}
               />
             </Field>
@@ -211,7 +226,7 @@ export function LinuxDoLoginCard() {
                 placeholder={
                   secretConfigured
                     ? "已配置，留空则保留当前密钥"
-                    : "Linuxdo Connect Client Secret"
+                    : "OAuth2 Client Secret"
                 }
                 className={`${settingsDialogInputClassName} font-mono text-sm`}
               />
@@ -221,8 +236,64 @@ export function LinuxDoLoginCard() {
 
         <section className={linuxDoSectionClassName}>
           <LinuxDoSectionHeading
+            title="OAuth2 提供方"
+            tip="可在这里切换授权端点、Token 端点、用户信息端点与 Scope；例如改为 Authentik、Keycloak 或其他兼容 OAuth2/OIDC 的提供方。"
+          />
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field className={linuxDoFieldClassName}>
+              <FieldLabel htmlFor="linuxdo-authorize-url">
+                授权端点
+              </FieldLabel>
+              <Input
+                id="linuxdo-authorize-url"
+                value={String(config?.linuxdo_authorize_url || "")}
+                onChange={(event) => setLinuxDoAuthorizeUrl(event.target.value)}
+                placeholder="https://connect.linux.do/oauth2/authorize"
+                className={`${settingsDialogInputClassName} font-mono text-sm`}
+              />
+            </Field>
+
+            <Field className={linuxDoFieldClassName}>
+              <FieldLabel htmlFor="linuxdo-token-url">Token 端点</FieldLabel>
+              <Input
+                id="linuxdo-token-url"
+                value={String(config?.linuxdo_token_url || "")}
+                onChange={(event) => setLinuxDoTokenUrl(event.target.value)}
+                placeholder="https://connect.linux.do/oauth2/token"
+                className={`${settingsDialogInputClassName} font-mono text-sm`}
+              />
+            </Field>
+
+            <Field className={linuxDoFieldClassName}>
+              <FieldLabel htmlFor="linuxdo-userinfo-url">
+                用户信息端点
+              </FieldLabel>
+              <Input
+                id="linuxdo-userinfo-url"
+                value={String(config?.linuxdo_userinfo_url || "")}
+                onChange={(event) => setLinuxDoUserInfoUrl(event.target.value)}
+                placeholder="https://connect.linux.do/api/user"
+                className={`${settingsDialogInputClassName} font-mono text-sm`}
+              />
+            </Field>
+
+            <Field className={linuxDoFieldClassName}>
+              <FieldLabel htmlFor="linuxdo-scopes">Scopes</FieldLabel>
+              <Input
+                id="linuxdo-scopes"
+                value={String(config?.linuxdo_scopes || "")}
+                onChange={(event) => setLinuxDoScopes(event.target.value)}
+                placeholder="user"
+                className={`${settingsDialogInputClassName} font-mono text-sm`}
+              />
+            </Field>
+          </div>
+        </section>
+
+        <section className={linuxDoSectionClassName}>
+          <LinuxDoSectionHeading
             title="回调地址"
-            tip="后端 OAuth 回调地址需要填写到 Linuxdo Connect 应用后台，不要填写前端 /auth/linuxdo/callback 页面地址；前端登录完成页在同源部署时可保持 /auth/linuxdo/callback，本地 Vite 或前后端分离部署时填完整前端地址。"
+            tip="后端 OAuth 回调地址需要填写到 OAuth2 提供方应用后台，不要填写前端 /auth/linuxdo/callback 页面地址；前端登录完成页在同源部署时可保持 /auth/linuxdo/callback，本地 Vite 或前后端分离部署时填完整前端地址。"
           />
           <div className="grid gap-3">
             <Field className={linuxDoFieldClassName}>
@@ -289,6 +360,23 @@ export function LinuxDoLoginCard() {
               </div>
             </Field>
           </div>
+        </section>
+
+        <section className={linuxDoSectionClassName}>
+          <LinuxDoSectionHeading
+            title="登录按钮"
+            tip="登录页第三方登录按钮的文案。可以改成例如“使用 George 登录”或“使用公司账号登录”。"
+          />
+          <Field className={linuxDoFieldClassName}>
+            <FieldLabel htmlFor="linuxdo-button-text">按钮文案</FieldLabel>
+            <Input
+              id="linuxdo-button-text"
+              value={String(config?.linuxdo_button_text || "")}
+              onChange={(event) => setLinuxDoButtonText(event.target.value)}
+              placeholder="使用 OAuth2 登录"
+              className={settingsDialogInputClassName}
+            />
+          </Field>
         </section>
 
         <div className="flex justify-end">

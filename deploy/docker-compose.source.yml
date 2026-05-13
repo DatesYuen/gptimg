@@ -1,0 +1,20 @@
+services:
+  app:
+    image: ${CHATGPT2API_LOCAL_IMAGE:-chatgpt2api:local}
+    container_name: chatgpt2api
+    restart: unless-stopped
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        VERSION: ${CHATGPT2API_VERSION:-0.0.0-dev}
+        BUILD_GOMAXPROCS: ${BUILD_GOMAXPROCS:-2}
+        BUILD_GOMEMLIMIT: ${BUILD_GOMEMLIMIT:-2GiB}
+        BUILD_NODE_OPTIONS: ${BUILD_NODE_OPTIONS:---max-old-space-size=1024}
+    ports:
+      - "${CHATGPT2API_PORT:-3000}:80"
+    env_file:
+      - ${CHATGPT2API_ENV_FILE:-../.env}
+    volumes:
+      - ${CHATGPT2API_DATA_DIR:-../data}:/app/data
+      - ${CHATGPT2API_ENV_FILE:-../.env}:/app/.env

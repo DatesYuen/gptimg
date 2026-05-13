@@ -234,6 +234,41 @@ sh deploy/docker-build-limited.sh build
 
 脚本使用 `deploy/Dockerfile` 从源码构建本地镜像，默认镜像名为 `chatgpt2api:local`；`up` 模式会继续用 `deploy/docker-compose.yml` 启动该本地镜像。
 
+### 4. 使用当前源码直接 Docker Compose 编译部署
+
+如果你希望直接基于当前工作区源码构建并启动容器，而不是拉取发布镜像，可以使用 `deploy/docker-compose.source.yml`：
+
+```bash
+docker compose --env-file .env -f deploy/docker-compose.source.yml up -d --build
+```
+
+默认行为：
+
+- 使用当前仓库源码作为构建上下文。
+- 调用 `deploy/Dockerfile` 先构建前端，再编译带嵌入资源的 Go 二进制。
+- 生成本地镜像 `chatgpt2api:local`。
+- 端口映射默认是宿主机 `3000` -> 容器 `80`。
+- 数据目录默认挂载 `./data:/app/data`。
+- 环境文件默认挂载 `./.env:/app/.env`。
+
+可选环境变量示例：
+
+```bash
+CHATGPT2API_LOCAL_IMAGE=chatgpt2api:dev \
+CHATGPT2API_VERSION=0.0.0-dev \
+CHATGPT2API_PORT=3000 \
+BUILD_GOMAXPROCS=2 \
+BUILD_GOMEMLIMIT=2GiB \
+BUILD_NODE_OPTIONS=--max-old-space-size=1024 \
+docker compose --env-file .env -f deploy/docker-compose.source.yml up -d --build
+```
+
+如果只想编译镜像、不立即启动容器：
+
+```bash
+docker compose --env-file .env -f deploy/docker-compose.source.yml build
+```
+
 ## 升级与在线更新
 
 ### Docker 镜像升级
@@ -351,8 +386,13 @@ Linuxdo OAuth 是可选能力。启用前需要在 Linuxdo Connect 后台创建�
 CHATGPT2API_LINUXDO_ENABLED=true
 CHATGPT2API_LINUXDO_CLIENT_ID=your-client-id
 CHATGPT2API_LINUXDO_CLIENT_SECRET=your-client-secret
+CHATGPT2API_LINUXDO_AUTHORIZE_URL=https://connect.linux.do/oauth2/authorize
+CHATGPT2API_LINUXDO_TOKEN_URL=https://connect.linux.do/oauth2/token
+CHATGPT2API_LINUXDO_USERINFO_URL=https://connect.linux.do/api/user
+CHATGPT2API_LINUXDO_SCOPES=user
 CHATGPT2API_LINUXDO_REDIRECT_URL=https://your-domain.com/auth/linuxdo/oauth/callback
 CHATGPT2API_LINUXDO_FRONTEND_REDIRECT_URL=/auth/linuxdo/callback
+CHATGPT2API_LINUXDO_BUTTON_TEXT=使用 Linuxdo 登录
 ```
 
 注意：
@@ -360,6 +400,7 @@ CHATGPT2API_LINUXDO_FRONTEND_REDIRECT_URL=/auth/linuxdo/callback
 - Linuxdo Connect 应用后台应填写后端回调地址：`/auth/linuxdo/oauth/callback`。
 - `CHATGPT2API_LINUXDO_FRONTEND_REDIRECT_URL` 是前端接收本地会话的路由，不要填到 Linuxdo Connect 应用后台。
 - 如果未显式设置 `CHATGPT2API_LINUXDO_REDIRECT_URL`，且已配置 `CHATGPT2API_BASE_URL`，后端会自动推导回调地址。
+- 如果要改成 Authentik 等 OAuth2/OIDC 提供方，可按需修改 `AUTHORIZE_URL`、`TOKEN_URL`、`USERINFO_URL`、`SCOPES` 和 `BUTTON_TEXT`。
 
 ## 本地开发
 

@@ -86,9 +86,17 @@ function normalizeConfig(config: SettingsConfig): SettingsConfig {
     linuxdo_client_id: typeof config.linuxdo_client_id === "string" ? config.linuxdo_client_id : "",
     linuxdo_client_secret: "",
     linuxdo_client_secret_configured: Boolean(config.linuxdo_client_secret_configured),
+    linuxdo_authorize_url:
+      typeof config.linuxdo_authorize_url === "string" ? config.linuxdo_authorize_url : "https://connect.linux.do/oauth2/authorize",
+    linuxdo_token_url:
+      typeof config.linuxdo_token_url === "string" ? config.linuxdo_token_url : "https://connect.linux.do/oauth2/token",
+    linuxdo_userinfo_url:
+      typeof config.linuxdo_userinfo_url === "string" ? config.linuxdo_userinfo_url : "https://connect.linux.do/api/user",
+    linuxdo_scopes: typeof config.linuxdo_scopes === "string" ? config.linuxdo_scopes : "user",
     linuxdo_redirect_url: typeof config.linuxdo_redirect_url === "string" ? config.linuxdo_redirect_url : "",
     linuxdo_frontend_redirect_url:
       typeof config.linuxdo_frontend_redirect_url === "string" ? config.linuxdo_frontend_redirect_url : "/auth/linuxdo/callback",
+    linuxdo_button_text: typeof config.linuxdo_button_text === "string" ? config.linuxdo_button_text : "使用 Linuxdo 登录",
     update_repo: typeof config.update_repo === "string" ? config.update_repo : "ZyphrZero/chatgpt2api",
     update_github_token: "",
     update_github_token_configured: Boolean(config.update_github_token_configured),
@@ -179,8 +187,13 @@ type SettingsStore = {
   setLinuxDoEnabled: (value: boolean) => void;
   setLinuxDoClientId: (value: string) => void;
   setLinuxDoClientSecret: (value: string) => void;
+  setLinuxDoAuthorizeUrl: (value: string) => void;
+  setLinuxDoTokenUrl: (value: string) => void;
+  setLinuxDoUserInfoUrl: (value: string) => void;
+  setLinuxDoScopes: (value: string) => void;
   setLinuxDoRedirectUrl: (value: string) => void;
   setLinuxDoFrontendRedirectUrl: (value: string) => void;
+  setLinuxDoButtonText: (value: string) => void;
   setUpdateRepo: (value: string) => void;
   setUpdateGitHubToken: (value: string) => void;
   setLoginPageImageUrl: (value: string) => void;
@@ -321,8 +334,13 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
         linuxdo_enabled: Boolean(config.linuxdo_enabled),
         linuxdo_client_id: String(config.linuxdo_client_id || "").trim(),
         linuxdo_client_secret: linuxDoClientSecret,
+        linuxdo_authorize_url: String(config.linuxdo_authorize_url || "").trim(),
+        linuxdo_token_url: String(config.linuxdo_token_url || "").trim(),
+        linuxdo_userinfo_url: String(config.linuxdo_userinfo_url || "").trim(),
+        linuxdo_scopes: String(config.linuxdo_scopes || "").trim(),
         linuxdo_redirect_url: String(config.linuxdo_redirect_url || "").trim(),
         linuxdo_frontend_redirect_url: String(config.linuxdo_frontend_redirect_url || "").trim(),
+        linuxdo_button_text: String(config.linuxdo_button_text || "").trim(),
         update_repo: String(config.update_repo ?? "ZyphrZero/chatgpt2api").trim(),
         update_github_token: updateGitHubToken,
       };
@@ -463,12 +481,32 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
     set((state) => state.config ? { config: { ...state.config, linuxdo_client_secret: value } } : {});
   },
 
+  setLinuxDoAuthorizeUrl: (value) => {
+    set((state) => state.config ? { config: { ...state.config, linuxdo_authorize_url: value } } : {});
+  },
+
+  setLinuxDoTokenUrl: (value) => {
+    set((state) => state.config ? { config: { ...state.config, linuxdo_token_url: value } } : {});
+  },
+
+  setLinuxDoUserInfoUrl: (value) => {
+    set((state) => state.config ? { config: { ...state.config, linuxdo_userinfo_url: value } } : {});
+  },
+
+  setLinuxDoScopes: (value) => {
+    set((state) => state.config ? { config: { ...state.config, linuxdo_scopes: value } } : {});
+  },
+
   setLinuxDoRedirectUrl: (value) => {
     set((state) => state.config ? { config: { ...state.config, linuxdo_redirect_url: value } } : {});
   },
 
   setLinuxDoFrontendRedirectUrl: (value) => {
     set((state) => state.config ? { config: { ...state.config, linuxdo_frontend_redirect_url: value } } : {});
+  },
+
+  setLinuxDoButtonText: (value) => {
+    set((state) => state.config ? { config: { ...state.config, linuxdo_button_text: value } } : {});
   },
 
   setUpdateRepo: (value) => {
